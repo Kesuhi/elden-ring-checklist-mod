@@ -1,0 +1,278 @@
+# Boss route, in a safe order. Source: the "Elden Ring boss route" artifact.
+#
+#   @name|hex color|tip                      a stage
+#   !title|text|flags, or "all"              a checkpoint: clear these bosses before going on
+#   flag|name|place|tags|note                a boss, keyed by its defeat event flag
+#
+# Tags: N night only, L can be lost for good, T quest or timing, M major boss.
+
+@Limgrave|93b86c|Level 1 to 30. Carry spare Stonesword Keys from here on.
+18000850|Soldier of Godrick|Cave of Knowledge||The tutorial cave. Drop down the hole beside the seated ghost.
+31030800|Beastman of Farum Azula|Groveside Cave
+31150800|Demi-Human Chief Duo|Coastal Cave
+30020800|Erdtree Burial Watchdog|Stormfoot Catacombs
+31000800|Patches|Murkwater Cave|T|Open the chest to start the fight. He surrenders at about half health; finish him for a true kill, then give his Bell Bearing to the Twin Maiden Husks.
+30040800|Grave Warden Duelist|Murkwater Catacombs
+32010800|Stonedigger Troll|Limgrave Tunnels
+1044360800|Mad Pumpkin Head|Waypoint Ruins cellar
+1043370800|Night’s Cavalry|Road bridge near Agheel Lake North|N
+1044350800|Bloodhound Knight Darriwil|Forlorn Hound Evergaol
+1042360800|Tree Sentinel|Road by the Church of Elleh
+1043360800|Flying Dragon Agheel|Agheel Lake
+18000800|Ulcerated Tree Spirit|Fringefolk Hero’s Grave, by the Stranded Graveyard||Needs Stonesword Keys.
+
+@Weeping Peninsula|8fb3b5|Level 15 to 35. Easy upgrades before Stormveil.
+1043300800|Leonine Misbegotten|Castle Morne
+31020800|Miranda the Blighted Bloom|Tombsward Cave
+30000800|Cemetery Shade|Tombsward Catacombs
+30010800|Erdtree Burial Watchdog|Impaler’s Catacombs
+31010800|Runebear|Earthbore Cave
+32000800|Scaly Misbegotten|Morne Tunnel
+1043330800|Erdtree Avatar|Minor Erdtree
+1044320850|Night’s Cavalry|Road by Castle Morne Rampart|N
+1044320800|Deathbird|Near Castle Morne Rampart|N
+1042330800|Ancient Hero of Zamor|Weeping Evergaol||The entrance needs a Stonesword Key.
+
+@Stormhill and Stormveil|c2b48e|Level 25 to 45.
+31170800|Guardian Golem|Highroad Cave
+30110800|Black Knife Assassin|Deathtouched Catacombs
+1045390800|Tibia Mariner|Summonwater Village
+1042370800|Crucible Knight|Stormhill Evergaol
+1042380800|Deathbird|Near Warmaster’s Shack|N
+1042380850|Bell-Bearing Hunter|Warmaster’s Shack|N|Rest at the shack and pass time until night. The merchant is gone when he spawns.
+10000850|Margit, the Fell Omen|Bridge to Stormveil Castle|LM|Do not take the side path past the castle and forget him. He is gone once Morgott dies.
+10000800|Godrick the Grafted|Stormveil Castle|M
+
+@Liurnia: lake and south|78b9d6|Level 35 to 60.
+31040800|Cleanrot Knight|Stillwater Cave
+30060800|Erdtree Burial Watchdog|Cliffbottom Catacombs
+1039440800|Tibia Mariner|East shore, near the Artist’s Shack
+1039430800|Night’s Cavalry|Gate Town Bridge|N
+1037420800|Deathbird|Near Scenic Isle|N
+1036450800|Death Rite Bird|Near Gate Town North|N
+31050800|Bloodhound Knight|Lakeside Crystal Cave
+1035420800|Omenkiller|Village of the Albinaurics||Take the right half of the Haligtree medallion from Albus while you are here.
+31060800|Crystalian Duo|Academy Crystal Cave
+1038410800|Adan, Thief of Fire|Malefactor’s Evergaol
+1033450800|Bols, Carian Knight|Cuckoo’s Evergaol
+1034450800|Glintstone Dragon Smarag|West of the academy, near Temple Quarter||He guards the Academy Glintstone Key.
+1033430800|Erdtree Avatar|Minor Erdtree, west Liurnia
+30030800|Spiritcaller Snail|Road’s End Catacombs
+1037460800|Bell-Bearing Hunter|Church of Vows|N|Rest at the church and pass time until night.
+10010800|Grafted Scion|Chapel of Anticipation||The opening boss. If you lost to him there, return through the Four Belfries with an Imbued Sword Key.
+
+@Raya Lucaria and north Liurnia|93a9ea|Level 45 to 65. After Loretta, clear the Redmane duo in the next stage before you talk to Ranni.
+14000850|Red Wolf of Radagon|Academy of Raya Lucaria
+14000800|Rennala, Queen of the Full Moon|Raya Lucaria Grand Library|M
+32020800|Crystalian|Raya Lucaria Crystal Tunnel
+1038480800|Erdtree Avatar|Minor Erdtree, east Liurnia
+30050800|Cemetery Shade|Black Knife Catacombs
+30050850|Black Knife Assassin|Black Knife Catacombs||Same catacombs, behind a hidden wall.
+1036480800|Night’s Cavalry|Bellum Highway|N
+1034480800|Royal Revenant|Kingsrealm Ruins cellar
+1035500800|Royal Knight Loretta|Caria Manor|M
+1036500800|Onyx Lord|Royal Grave Evergaol, behind the manor
+
+@Caelid before the festival|e06a50|Level 50 to 75. Do not rest in Altus or take up Ranni’s quest until the first fight here is done.
+1051360800|Misbegotten Warrior and Crucible Knight|Redmane Castle plaza|T|Gone while the festival is active. If it has already started, beat Radahn, speak to Jerren and come back.
+30140800|Erdtree Burial Watchdog Duo|Minor Erdtree Catacombs
+1048400800|Mad Pumpkin Head Duo|Caelem Ruins cellar
+1047400800|Putrid Avatar|Minor Erdtree, west Caelid
+32070800|Magma Wyrm|Gael Tunnel
+31210800|Frenzied Duelist|Gaol Cave||Needs Stonesword Keys.
+31200800|Cleanrot Knight Duo|Abandoned Cave
+1048370800|Decaying Ekzykes|Near Caelid Highway South
+30150800|Cemetery Shade|Caelid Catacombs
+1049370800|Night’s Cavalry|Near Southern Aeonia Swamp Bank|N
+1049370850|Death Rite Bird|Near Southern Aeonia Swamp Bank|N
+1049380800|Commander O’Neil|Swamp of Aeonia
+1049390800|Nox Swordstress and Nox Monk|Sellia, Town of Sorcery||Light the three tower braziers to open the way.
+32080800|Fallingstar Beast|Sellia Crystal Tunnel
+31110800|Putrid Crystalian Trio|Sellia Hideaway||The cave entrance is behind a hidden wall.
+
+!Before you talk to Ranni or rest in Altus|Either one starts the Radahn Festival and hides the Redmane duo until Radahn is dead. A delay, not a loss.|1051360800
+
+@Radahn and Ranni’s road|ab98e6|Level 60 to 95. Start Ranni’s quest now. Killing Radahn opens Nokron; bring her the Fingerslayer Blade from there.
+12080800|Ancestor Spirit|Siofra River||Reach it by the Siofra River Well. Light the braziers to wake the arena.
+12020830|Dragonkin Soldier|Siofra River
+1252380800|Starscourge Radahn|Redmane Castle, Wailing Dunes|TM|Talking to Ranni or resting in Altus starts the festival.
+30160800|Putrid Tree Spirit|War-Dead Catacombs||The entrance is on Radahn’s battlefield, once he is dead.
+12020850|Mimic Tear|Nokron, Eternal City||It copies your gear. Take yours off before you enter, then dress again.
+12090800|Regal Ancestor Spirit|Hallowhorn Grounds, Nokron|M
+12010800|Dragonkin Soldier of Nokstella|Ainsel River
+12010850|Dragonkin Soldier|Lake of Rot
+12040800|Astel, Naturalborn of the Void|Grand Cloister|TM|His death opens the road to Moonlight Altar.
+1033420800|Alecto, Black Knife Ringleader|Ringleader’s Evergaol, Moonlight Altar|T|Needs Ranni’s quest.
+1034420800|Glintstone Dragon Adula|Moonlight Altar, near the Cathedral of Manus Celes|T|Needs Ranni’s quest. The first fight, at Three Sisters, ends with her flying off and does not count.
+
+@Altus Plateau|e6bf55|Level 70 to 95. Makar’s cave leads up here; the Grand Lift of Dectus works too.
+39200800|Magma Wyrm Makar|Ruin-Strewn Precipice, north Liurnia
+31190850|Necromancer Garris|Sage’s Cave
+31190800|Black Knife Assassin|Sage’s Cave||A second, hidden boss room in the same cave.
+30120800|Perfumer Tricia and Misbegotten Warrior|Unsightly Catacombs
+1038520800|Tibia Mariner|Wyndham Ruins
+30070800|Erdtree Burial Watchdog|Wyndham Catacombs
+32040800|Stonedigger Troll|Old Altus Tunnel||Needs Stonesword Keys.
+1039540800|Elemer of the Briar|The Shaded Castle
+1038510800|Demi-Human Queen Gilika|Lux Ruins cellar
+1039500800|Godefroy the Grafted|Golden Lineage Evergaol
+1039510800|Night’s Cavalry|Near Altus Highway Junction|N
+1041500800|Fallingstar Beast|Crater near Altus Highway Junction
+31180800|Omenkiller and Miranda the Blighted Bloom|Perfumer’s Grotto
+32050800|Crystalian Duo|Altus Tunnel
+1041530800|Wormface|Minor Erdtree, near the Bower of Bounty
+1040530800|Sanguine Noble|Writheblood Ruins
+1042550800|Godskin Apostle|Dominula, Windmill Village
+1041520800|Ancient Dragon Lansseax|Near Rampartside Path||Her first fight, near the Abandoned Coffin, ends with her fleeing and does not count.
+1040520800|Black Knife Assassin|Door of the Sainted Hero’s Grave
+30080800|Ancient Hero of Zamor|Sainted Hero’s Grave
+
+@Capital outskirts|d8c98a|Level 80 to 100.
+1041510800|Tree Sentinel Duo|Stairs on the road to Leyndell
+34120800|Onyx Lord|Sealed Tunnel
+1044530800|Deathbird|Near the Hermit Merchant’s Shack|N
+1043530800|Bell-Bearing Hunter|Hermit Merchant’s Shack|N|Rest at the shack and pass time until night.
+30130800|Grave Warden Duelist|Auriza Side Tomb
+30100800|Crucible Knight Ordovis and Crucible Knight|Auriza Hero’s Grave
+
+@Mt. Gelmir and Volcano Manor|cf8560|Level 80 to 105.
+30090800|Red Wolf of the Champion|Gelmir Hero’s Grave
+31090800|Demi-Human Queen Margot|Volcano Cave
+1037530800|Demi-Human Queen Maggie|Hermit Village, near the Craftsman’s Shack
+1036540800|Full-Grown Fallingstar Beast|Crater above Ninth Mt. Gelmir Campsite
+1037540810|Ulcerated Tree Spirit|Minor Erdtree, near the Road of Iniquity
+31070800|Kindred of Rot Duo|Seethewater Cave
+1035530800|Magma Wyrm|Lava near Seethewater Terminus
+16000860|Abductor Virgin Duo|Under Volcano Manor, Subterranean Inquisition Chamber||From the Temple of Eiglay grace, drop to the lava and cross it. Or let the Abductor Virgin below Raya Lucaria grab you.
+16000850|Godskin Noble|Temple of Eiglay, Volcano Manor
+16000800|Rykard, Lord of Blasphemy|Volcano Manor|M|Pick up the Serpent-Hunter in his arena.
+
+@Dragonbarrow|e2747f|Level 85 to 110.
+1049390850|Battlemage Hugues|Sellia Evergaol
+1048410800|Bell-Bearing Hunter|Isolated Merchant’s Shack|N|Rest at the shack and pass time until night.
+34130800|Godskin Apostle|Bottom of the Divine Tower of Caelid
+1051400800|Putrid Avatar|Minor Erdtree, Dragonbarrow
+31100800|Beastman of Farum Azula Duo|Dragonbarrow Cave
+1052410800|Flying Dragon Greyll|Farum Greatbridge
+1052410850|Night’s Cavalry|Near Lenne’s Rise|N
+1051430800|Black Blade Kindred|Door of the Bestial Sanctum
+
+@Deeproot Depths and Fia|b3c0cc|Level 85 to 110. First embrace Fia at Roundtable Hold, take her Weathered Dagger to D, and talk her steps through until she leaves.
+12020800|Valiant Gargoyles|Siofra Aqueduct, below Nokron||Rest in the coffin behind them to reach Deeproot Depths.
+12030390|Crucible Knight Siluria|Near the Nameless Eternal City
+12030800|Fia’s Champions|Across the Roots|T|Run to the far gate to start the fight. If nobody appears, move Fia’s quest on.
+12030850|Lichdragon Fortissax|Fia’s Deathbed Dream|LTM|Give Fia the Cursemark of Death from the top of the Divine Tower of Liurnia, which needs Ranni’s inverted statue. Talk to her, reload, then touch her while she sleeps.
+
+!Before you enter Leyndell|Killing Morgott removes Margit for the rest of this playthrough.|10000850
+
+@Leyndell, Royal Capital|f0d987|Level 90 to 115. You need two Great Runes to enter.
+1045520800|Draconic Tree Sentinel|Gate to Leyndell||The portal in Deeproot skips him, so come back for him if you used it.
+11000850|Godfrey, First Elden Lord (golden shade)|Erdtree Sanctuary|M
+11000800|Morgott, the Omen King|Elden Throne|M
+35000800|Mohg, the Omen|Cathedral of the Forsaken, in the sewers
+35000850|Esgar, Priest of Blood|Leyndell Catacombs, in the sewers
+34140850|Fell Twins|Bridge to the Divine Tower of East Altus
+
+@Mountaintops of the Giants|d2e3ec|Level 110 to 130.
+1048510800|Night’s Cavalry|Forbidden Lands|N
+1049520800|Black Blade Kindred|End of the Forbidden Lands
+30180800|Ulcerated Tree Spirit|Giants’ Mountaintop Catacombs
+1050570800|Death Rite Bird|Near Snow Valley Ruins Overlook|N
+1052560800|Erdtree Avatar|Minor Erdtree
+1051570800|Commander Niall|Castle Sol||Take the left half of the Haligtree medallion from the roof afterwards.
+1254560800|Borealis the Freezing Fog|Freezing Lake
+31220800|Spiritcaller Snail|Spiritcaller’s Cave
+1053560800|Vyke, Knight of the Roundtable|Lord Contender’s Evergaol
+30170800|Ancient Hero of Zamor|Giant-Conquering Hero’s Grave
+1252520800|Fire Giant|Flame Peak|M
+
+@Consecrated Snowfield and Mohgwyn|b9cfeb|Level 120 to 140. Use the full Haligtree medallion on the Grand Lift of Rold.
+30200800|Stray Mimic Tear|Hidden Path to the Haligtree
+30190800|Putrid Grave Warden Duelist|Consecrated Snowfield Catacombs
+1248550800|Night’s Cavalry Duo|Road through the snowfield|N
+32110800|Astel, Stars of Darkness|Yelough Anix Tunnel
+1050560800|Great Wyrm Theodorix|Frozen river near the Cave of the Forlorn
+31120800|Misbegotten Crusader|Cave of the Forlorn
+1050570850|Putrid Avatar|Minor Erdtree
+1048570800|Death Rite Bird|Near the Apostate Derelict|N
+12050800|Mohg, Lord of Blood|Mohgwyn Palace|M|Reached by the snowfield portal or Varré’s medal. He and Radahn unlock the DLC.
+
+@Miquella’s Haligtree|e3a064|Level 130 to 150. Light the figures in Ordina to open it.
+15000850|Loretta, Knight of the Haligtree|Miquella’s Haligtree
+15000800|Malenia, Blade of Miquella|Elphael, Haligtree Roots|M
+
+!Before you burn the Erdtree|A tidy point to finish the quests and the capital. Skipping this is recoverable while Fia and Ranni are alive.|1033420800,1034420800,12030850,35000800,35000850,34140850
+
+@Farum Azula and the Ashen Capital|bdb3a4|Level 125 to 150. Stop before the Elden Throne’s last fight and go to the DLC.
+13000850|Godskin Duo|Dragon Temple
+13000830|Dragonlord Placidusax|Crumbling Farum Azula|M|From the grace Beside the Great Bridge, jump down the floating ledges and lie down at the empty spot.
+13000800|Maliketh, the Black Blade|Crumbling Farum Azula|M|Starts as the Beast Clergyman.
+11050850|Sir Gideon Ofnir, the All-Knowing|Erdtree Sanctuary, Ashen Capital
+11050800|Godfrey / Hoarah Loux, Warrior|Elden Throne|M
+
+@DLC: Gravesite Plain|c6b2d6|Level 150 and up. Touch the arm at Mohg’s arena to enter. Scadutree Fragments matter more than levels here.
+20000800|Divine Beast Dancing Lion|Belurat, Tower Settlement|M
+41000800|Demi-Human Swordmaster Onze|Belurat Gaol
+43000800|Chief Bloodfiend|Rivermouth Cave
+43010800|Ancient Dragon-Man|Dragon’s Pit
+40000800|Death Knight|Fog Rift Catacombs
+2045440800|Ghostflame Dragon|Lake below the Greatbridge
+2046410800|Knight of the Solitary Gaol|Western Nameless Mausoleum||Also known as the Blackgaol Knight. Hits hard this early.
+
+@DLC: Castle Ensis and Scadu Altus|dcc266|
+2048440800|Rellana, Twin Moon Knight|Castle Ensis|M
+2047450800|Black Knight Garrew|Fog Rift Fort
+2049450800|Ralva the Great Red Bear|North-west of Highroad Cross
+2049440800|Dryleaf Dane|Moorth Ruins|L|Take the Monk’s Missive at Highroad Cross, then use its gesture, May the Best Win, in front of him.
+2049430800|Ghostflame Dragon|Near Moorth Highway, South
+2049430850|Black Knight Edredd|Fort of Reprimand
+41010800|Curseblade Labirith|Bonny Gaol
+
+@DLC: Cerulean Coast|86cddd|Speak to Count Ymir in the Cathedral of Manus Metyr first. Then ring the bell in the Finger Ruins of Rhia while you are down here.
+2048380850|Ghostflame Dragon|Cerulean Coast
+2046400800|Demi-Human Queen Marigga|Shore north of Cerulean Coast West
+2046380800|Dancer of Ranah|Southern Nameless Mausoleum
+22000800|Putrescent Knight|Stone Coffin Fissure|M
+2047390800|Death Rite Bird|Charo’s Hidden Grave
+41020800|Lamenter|Lamenter’s Gaol
+
+@DLC: Jagged Peak|ec8364|Reached through Dragon’s Pit.
+2049410800|Jagged Peak Drake|Beyond Dragon’s Pit Terminus
+2052400800|Jagged Peak Drake Duo|Foot of the Jagged Peak||They fight each other. Wait and let them.
+2054390850|Ancient Dragon Senessax|Jagged Peak Mountainside
+2054390800|Bayle the Dread|Jagged Peak Summit|M
+
+@DLC: Shadow Keep|bb9a76|
+21000850|Golden Hippopotamus|Shadow Keep, main gate
+2050480800|Scadutree Avatar|Scadutree Base|M|Drain the flooded church district, then go down through the Tree-Worship passage.
+2049480800|Commander Gaius|Behind the Shadow Keep back gate|M
+21010800|Messmer the Impaler|Shadow Keep, Specimen Storehouse|M
+
+@DLC: Hinterland and Count Ymir|abc285|Use the O Mother gesture at the statue past the back gate. Ring the bell in the Finger Ruins of Dheo and report to Ymir after each bell.
+2050470800|Tree Sentinel, first|Hinterland
+2050480860|Tree Sentinel, second|Hinterland
+2052480800|Fallingstar Beast|Crater by Fingerstone Hill
+25000800|Metyr, Mother of Fingers|Below the Cathedral of Manus Metyr|LTM|After both bells, look behind Ymir’s throne for the ladder and ring the third bell.
+2051450800|Count Ymir, Mother of Fingers|Cathedral of Manus Metyr|LT|Return to the throne after Metyr. Jolán attacks first.
+
+@DLC: Abyssal Woods|edb04f|
+2051440800|Rakshasa|Eastern Nameless Mausoleum
+2052430800|Jori, Elder Inquisitor|Darklight Catacombs||The way down to the Abyssal Woods.
+28000800|Midra, Lord of Frenzied Flame|Midra’s Manse|M
+
+@DLC: Ruins of Rauh|8cc2a8|After Romina you can burn the Sealing Tree. Do not, until the checkpoint below is clear.
+2046450800|Red Bear|Northern Nameless Mausoleum
+2044470800|Rugalea the Great Red Bear|Rauh Base
+40010800|Death Knight|Scorpion River Catacombs
+2046460800|Divine Beast Dancing Lion|Ancient Ruins of Rauh
+2044450800|Romina, Saint of the Bud|Church of the Bud|M
+
+!Before you burn the Sealing Tree|Quest characters disappear when it burns, and these fights go with them.|2049440800,25000800,2051450800
+
+@DLC: Enir-Ilim|f4ecd2|You will also fight Leda and her allies on the way. Required, but outside the 207.
+20010800|Promised Consort Radahn|Gate of Divinity|M
+
+!Before the Elden Beast|Everything else should be ticked, so an accidental yes to Journey 2 costs you nothing.|all
+
+@The last fight|f6e196|Return to the Elden Throne.
+19000800|Radagon of the Golden Order / Elden Beast|Elden Throne|M|One fight in two phases. Afterwards, decline Journey 2 if anything above is still open.

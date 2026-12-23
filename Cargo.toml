@@ -1,0 +1,28 @@
+[package]
+name = "boss_route"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/Kesuhi/elden-ring-checklist-mod"
+publish = false
+description = "Elden Ring overlay: deaths, in-game time, boss checklist, map unlock and a map marker for the next boss."
+
+[lib]
+# cdylib is the mod itself; rlib lets the tests and the preview window use the same code.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hudhook = { version = "0.9.3", default-features = false, features = ["dx12"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# The signature test scans the whole game exe, which takes seconds without optimization.
+[profile.test]
+opt-level = 2

@@ -1,0 +1,43 @@
+# Settings for Boss Route. Changes in this file apply the next time the game starts.
+# Delete this file to get the defaults back.
+
+[overlay]
+# "top-right", "top-left", "bottom-right" or "bottom-left"
+corner = "top-right"
+# Size of everything, from 0.5 to 3.0. 1.0 fits any resolution. The keys "bigger" and "smaller"
+# change it in the game and save it here.
+scale = 1.0
+# Background, from 0.0 (none) to 1.0 (solid)
+opacity = 0.91
+# Show the box when the game starts
+show_on_start = true
+# Keep defeated bosses in the list, with a check mark
+show_defeated = true
+# Show only time, bosses and deaths while a boss health bar is on screen
+only_stats_in_boss_fights = true
+# true: 01:07:12:05 (days first). false: 31:12:05 (hours, as in the game's own menus)
+days_in_time = true
+
+[map]
+# Mark the next boss on the world map
+marker = true
+# Also mark where to go in, for bosses inside a cave, dungeon or castle
+entrance_marker = true
+
+[keys]
+# F1 to F24, A to Z, 0 to 9, "=", "-", or: Insert, Delete, Home, End, PageUp, PageDown,
+# Up, Down, Left, Right, NumPad0 to NumPad9. Put "Shift+", "Ctrl+" or "Alt+" in front if you like.
+# "=" is the "+" key (left of Enter) on a German keyboard.
+toggle_list = "="
+# With the list open: opens the next region. With the mouse on the overlay (in menus and on the map):
+# clicks there, without the game noticing
+click = "-"
+toggle_panel = "F6"
+next_target = "F8"
+reset_target = "Shift+F8"
+unlock_map = "F9"
+list_up = "PageUp"
+list_down = "PageDown"
+# Size of the overlay
+bigger = "Ctrl+="
+smaller = "Ctrl+-"

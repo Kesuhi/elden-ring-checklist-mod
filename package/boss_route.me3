@@ -1,0 +1,14 @@
+# Mod Engine 3 profile. Double-click it, or run: me3 launch -p boss_route.me3
+profileVersion = "v1"
+
+# Uncomment to play on a copy of your save instead of your normal one.
+# savefile = "BossRoute.sl2"
+
+# me3 0.14.0 crashes Elden Ring 1.17.2 at startup without this, even with no mods.
+disable_arxan = true
+
+[[supports]]
+game = "eldenring"
+
+[[natives]]
+path = "boss_route.dll"
