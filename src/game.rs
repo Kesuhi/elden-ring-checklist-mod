@@ -3,7 +3,9 @@
 //! Each feature resolves on its own, so a game patch that breaks one leaves the others working.
 
 use crate::app::{GameLink, Label, MarkerTarget, Stats};
+use crate::beacon;
 use crate::mem::{self, pointer, read};
+use crate::route::{MapPosition, TILE};
 use crate::scan::{Pattern, code_sections, rip_target};
 use hudhook::windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use hudhook::windows::core::PCWSTR;
@@ -16,6 +18,10 @@ const PARAM_LIST: (&str, usize) = ("48 8B 0D ?? ?? ?? ?? 48 85 C9 0F 84 ?? ?? ??
 const DLC_MAN: (&str, usize) = ("C6 80 F1 00 00 00 ?? 48 8B 0D ?? ?? ?? ?? 48 85 C9", 7);
 /// The HUD. The match includes a field offset, so it also fails if the struct changes.
 const HUD_MAN: (&str, usize) = ("48 8B 05 ?? ?? ?? ?? 48 85 C0 74 11 8B 80 3C 65 00 00 BF 01 00 00 00", 0);
+/// The characters in the world. The match includes the offset of the player.
+const WORLD_CHR_MAN: (&str, usize) = ("48 8B 05 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 98 08 E5 01 00", 0);
+/// The loaded part of the world. The match includes the offset of the region.
+const FIELD_AREA: (&str, usize) = ("48 8B 05 ?? ?? ?? ?? 8B 88 E8 00 00 00 89 8B E8 06 00 00", 0);
 // Functions: the match is the entry point.
 const IS_EVENT_FLAG: &str = "48 83 EC 28 8B 12 85 D2";
 const SET_EVENT_FLAG: &str = "48 89 5C 24 08 44 8B 49 1C 44 8B D2 33 D2 41 8B C2 41 F7 F1 41 8B D8 4C 8B D9";
@@ -29,9 +35,12 @@ pub struct Game {
     param_list: Option<usize>,
     dlc_man: Option<usize>,
     hud_man: Option<usize>,
+    world_chr_man: Option<usize>,
+    field_area: Option<usize>,
     is_event_flag: Option<IsEventFlag>,
     set_event_flag: Option<SetEventFlag>,
     markers: Option<MarkerRows>,
+    beacon: Option<beacon::Functions>,
 }
 
 impl Game {
@@ -64,13 +73,24 @@ impl Game {
             param_list: find_static("ParamList", PARAM_LIST),
             dlc_man: find_static("DlcMan", DLC_MAN),
             hud_man: find_static("HudMan", HUD_MAN),
+            world_chr_man: find_static("WorldChrMan", WORLD_CHR_MAN),
+            field_area: find_static("FieldArea", FIELD_AREA),
             // SAFETY: the signatures cover the argument handling of exactly these two functions.
             is_event_flag: find("IsEventFlag", IS_EVENT_FLAG)
                 .map(|a| unsafe { std::mem::transmute::<usize, IsEventFlag>(a) }),
             set_event_flag: find("SetEventFlag", SET_EVENT_FLAG)
                 .map(|a| unsafe { std::mem::transmute::<usize, SetEventFlag>(a) }),
             markers: None,
+            beacon: find("map update", beacon::UPDATE)
+                .zip(find("place beacon", beacon::PLACE))
+                .zip(find("remove beacon", beacon::REMOVE).zip(find("to world map", beacon::CONVERT)))
+                .map(|((update, place), (remove, convert))| beacon::Functions { update, place, remove, convert }),
         }
+    }
+
+    /// The game's functions for beacons, if all of them were found.
+    pub fn beacon(&self) -> Option<beacon::Functions> {
+        self.beacon
     }
 
     /// True once the game has loaded its params, which is when its renderer is up too.
@@ -123,6 +143,22 @@ impl GameLink for Game {
         Some(bosses.any(|handle| handle.is_some_and(|h| h != u32::MAX)))
     }
 
+    fn player(&self) -> Option<MapPosition> {
+        // There is no player at the title screen.
+        let player = pointer(pointer(self.world_chr_man?)? + 0x1E508)?;
+        // Read in one go, so that the position and the map belong together.
+        let [x, y, z, _facing, map] = read::<[u32; 5]>(player + 0x6C0)?;
+        map_position(map, [x, y, z].map(f32::from_bits))
+    }
+
+    fn region(&self) -> Option<u32> {
+        read(pointer(self.field_area?)? + 0xE8)
+    }
+
+    fn show_beacon(&self, place: Option<MapPosition>, may_place: bool) {
+        beacon::wish(beacon::Wish { place, may_place });
+    }
+
     fn show_markers(&mut self, boss: Option<MarkerTarget>, entrance: Option<MarkerTarget>) -> bool {
         let Some(table) = self.map_points() else { return false };
         // Another mod may have swapped the table since the last call.
@@ -144,6 +180,31 @@ impl GameLink for Game {
         });
         written.count() == markers.rows.len()
     }
+}
+
+/// Turns the game's map id (area, column, row and size, one byte each) and a position on that map
+/// into the form the route uses.
+fn map_position(map: u32, mut xyz: [f32; 3]) -> Option<MapPosition> {
+    // A character that was just created has no map yet.
+    if map == u32::MAX || !xyz.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let [area, mut grid_x, mut grid_z, size] = map.to_be_bytes();
+    // The open world also has maps of 2 x 2 and 4 x 4 tiles. The upper half of the byte is a variant.
+    let size = size & 0xF;
+    if matches!(area, 60 | 61) && size > 0 {
+        if size > 2 {
+            return None;
+        }
+        let tiles = f32::from(1u8 << size);
+        for (grid, v) in [(&mut grid_x, 0), (&mut grid_z, 2)] {
+            let at = f32::from(*grid) * tiles * TILE + (tiles - 1.0) * TILE / 2.0 + xyz[v];
+            let tile = (at / TILE).round();
+            *grid = tile as u8;
+            xyz[v] = at - tile * TILE;
+        }
+    }
+    Some(MapPosition { area, grid_x, grid_z, xyz, layer_mask: 0 })
 }
 
 fn locate(sections: &[(usize, &[u8])], pattern: &str) -> Option<usize> {
@@ -282,7 +343,6 @@ fn marker_bytes(template: &Row, target: &MarkerTarget, icon: u16) -> Row {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::route::MapPosition;
 
     fn target() -> MarkerTarget {
         MarkerTarget {
@@ -307,6 +367,20 @@ mod tests {
         assert_eq!(row[0xB4], 0xAB, "zoom limits stay as in the template");
         let place = MarkerTarget { label: Label::Place(31150), ..target() };
         assert_eq!(marker_bytes(&[0xAB; ROW_SIZE], &place, ENTRANCE_ICON)[TEXT_TYPES], TEXT_TYPE_PLACE);
+    }
+
+    #[test]
+    fn reads_map_ids_of_every_size() {
+        let at = |map, x, z| map_position(map, [x, 5.0, z]).map(|p| (p.area, p.grid_x, p.grid_z, p.xyz));
+        assert_eq!(at(0x3C2A2400, -11.5, 47.0), Some((60, 42, 36, [-11.5, 5.0, 47.0])));
+        assert_eq!(at(0x3C2D3410, 1.0, 2.0), Some((60, 45, 52, [1.0, 5.0, 2.0])), "a variant of a map");
+        // Tile 21, 18 of double size covers 42 to 43 and 36 to 37, with its origin in the middle.
+        assert_eq!(at(0x3C151201, -128.0, 128.0), Some((60, 42, 37, [0.0, 5.0, 0.0])));
+        // Tile 10, 9 of size four covers 40 to 43 and 36 to 39.
+        assert_eq!(at(0x3C0A0902, 100.0, -384.0), Some((60, 42, 36, [-28.0, 5.0, 0.0])));
+        assert_eq!(at(0x0C050000, 300.0, 1.0), Some((12, 5, 0, [300.0, 5.0, 1.0])), "indoors as it is");
+        assert_eq!(at(u32::MAX, 0.0, 0.0), None);
+        assert_eq!(at(0x3C2A2400, f32::NAN, 0.0), None);
     }
 
     /// A param resource laid out as the game has it, so the pointer walk is tested for real.
@@ -348,9 +422,12 @@ mod tests {
             param_list: Some(&*list_static as *const usize as usize),
             dlc_man: None,
             hud_man: None,
+            world_chr_man: None,
+            field_area: None,
             is_event_flag: None,
             set_event_flag: None,
             markers: None,
+            beacon: None,
         };
         assert!(game.is_ready());
         let row = |i: usize| read::<Row>(table.as_ptr() as usize + data_at + i * ROW_SIZE).unwrap();
@@ -382,9 +459,21 @@ mod tests {
                 (va, &file[u32_at(s + 20)..][..u32_at(s + 16)])
             })
             .collect();
-        for pattern in
-            [GAME_DATA_MAN.0, EVENT_FLAG_MAN.0, PARAM_LIST.0, DLC_MAN.0, HUD_MAN.0, IS_EVENT_FLAG, SET_EVENT_FLAG]
-        {
+        for pattern in [
+            GAME_DATA_MAN.0,
+            EVENT_FLAG_MAN.0,
+            PARAM_LIST.0,
+            DLC_MAN.0,
+            HUD_MAN.0,
+            WORLD_CHR_MAN.0,
+            FIELD_AREA.0,
+            IS_EVENT_FLAG,
+            SET_EVENT_FLAG,
+            beacon::UPDATE,
+            beacon::PLACE,
+            beacon::REMOVE,
+            beacon::CONVERT,
+        ] {
             assert!(locate(&sections, pattern).is_some(), "{pattern}");
         }
     }

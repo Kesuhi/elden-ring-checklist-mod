@@ -29,6 +29,7 @@ pub struct OverlayConfig {
     pub show_defeated: bool,
     pub only_stats_in_boss_fights: bool,
     pub days_in_time: bool,
+    pub follow_region: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -36,6 +37,7 @@ pub struct OverlayConfig {
 pub struct MapConfig {
     pub marker: bool,
     pub entrance_marker: bool,
+    pub beacon: bool,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -77,13 +79,14 @@ impl Default for OverlayConfig {
             show_defeated: true,
             only_stats_in_boss_fights: true,
             days_in_time: true,
+            follow_region: true,
         }
     }
 }
 
 impl Default for MapConfig {
     fn default() -> Self {
-        Self { marker: true, entrance_marker: true }
+        Self { marker: true, entrance_marker: true, beacon: true }
     }
 }
 

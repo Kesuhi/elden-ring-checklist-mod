@@ -73,8 +73,10 @@ pub struct Overlay {
     /// The font textures so far, by text height in pixels.
     textures: HashMap<[u32; 2], TextureId>,
     open_stages: Vec<bool>,
-    /// The boss whose region was last opened on its own.
-    revealed: Option<usize>,
+    /// The region and the target when a region was last opened on its own.
+    revealed: Option<(Option<usize>, Option<usize>)>,
+    /// The player has just picked another boss, so its region is the one to open.
+    picked: bool,
     scroll: Scroll,
     /// Open while the player looks at or changes the keys.
     editor: Option<Editor>,
@@ -115,6 +117,7 @@ impl Overlay {
             scale_unsaved: false,
             textures: HashMap::new(),
             revealed: None,
+            picked: false,
             scroll: Scroll::Stay,
             editor: None,
             broken: false,
@@ -151,7 +154,10 @@ impl Overlay {
                     self.editor = None;
                     self.app.act(*action, now);
                 }
-                _ => self.app.act(*action, now),
+                _ => {
+                    self.picked |= matches!(action, Action::NextTarget | Action::ResetTarget);
+                    self.app.act(*action, now);
+                }
             }
         }
         let [click, up, down, bigger, smaller, edit_keys] = pressed[actions.len()..] else { return };
@@ -290,16 +296,11 @@ impl Overlay {
         let editing = self.editor.is_some() && self.app.show_hud;
         let listing = self.app.show_list && self.app.show_hud && !quiet && !editing;
         let open = editing || listing;
-        // Opens the region of the current target, once per target, so it can be closed again.
-        if listing && self.revealed != self.app.target {
-            self.revealed = self.app.target;
-            if let Some(target) = self.app.target {
-                self.open_stages[self.app.route.bosses[target].stage] = true;
-                self.scroll = Scroll::ToTarget;
-            }
-        }
-        if !listing {
+        if listing {
+            self.reveal();
+        } else {
             self.revealed = None;
+            self.picked = false;
         }
 
         let s = self.scale;
@@ -356,6 +357,25 @@ impl Overlay {
                 }
             });
         self.draw_cursor(ui, open);
+    }
+
+    /// Opens the region the player is in, or that of a boss they have just picked. Only once for
+    /// each change, so it can be closed again.
+    fn reveal(&mut self) {
+        let region = self.app.region.filter(|_| self.config.overlay.follow_region);
+        let current = (region, self.app.target);
+        let picked = std::mem::take(&mut self.picked);
+        if self.revealed == Some(current) {
+            return;
+        }
+        let travelled = self.revealed.replace(current).is_some_and(|(before, _)| before != region);
+        let target = self.app.target.map(|t| self.app.route.bosses[t].stage);
+        let Some(stage) = region.filter(|_| !picked).or(target) else { return };
+        if travelled {
+            self.open_stages.fill(false);
+        }
+        self.open_stages[stage] = true;
+        self.scroll = if target == Some(stage) { Scroll::ToTarget } else { Scroll::ToRegion(stage) };
     }
 
     /// The stat lines. A click on them opens or closes the list.

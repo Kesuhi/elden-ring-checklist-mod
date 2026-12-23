@@ -2,6 +2,7 @@
 //! marks the next boss on the world map and can unlock the whole map.
 
 pub mod app;
+mod beacon;
 pub mod config;
 mod game;
 mod keys;
@@ -51,10 +52,18 @@ fn start(module: usize) {
     }
     info!("game is ready");
 
-    let app = App::new(Route::embedded(), Box::new(game), config.overlay.show_on_start, config.map.clone());
+    let route = Route::embedded();
+    let places = route.bosses.iter().map(|b| b.way()).collect();
+    let beacon = game.beacon().filter(|_| config.map.beacon);
+    let app = App::new(route, Box::new(game), config.overlay.show_on_start, config.map.clone());
     match Hudhook::builder().with::<ImguiDx12Hooks>(Overlay::new(app, config)).build().apply() {
         Ok(()) => info!("overlay is running"),
-        Err(e) => error!("could not hook the renderer: {e:?}"),
+        Err(e) => return error!("could not hook the renderer: {e:?}"),
+    }
+    match beacon.map(|functions| beacon::install(functions, places)) {
+        Some(Ok(())) => info!("beacon is ready"),
+        Some(Err(e)) => error!("could not hook the map, there is no beacon: {e:?}"),
+        None => {}
     }
 }
 

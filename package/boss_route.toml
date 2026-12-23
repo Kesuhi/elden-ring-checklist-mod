@@ -17,12 +17,17 @@ show_defeated = true
 only_stats_in_boss_fights = true
 # true: 01:07:12:05 (days first). false: 31:12:05 (hours, as in the game's own menus)
 days_in_time = true
+# true: the list opens the region you are in. false: the region of the next boss
+follow_region = true
 
 [map]
 # Mark the next boss on the world map
 marker = true
 # Also mark where to go in, for bosses inside a cave, dungeon or castle
 entrance_marker = true
+# Put the game's blue beacon at the next boss, or at the way in if it is inside something. It takes
+# one of your five beacons
+beacon = true
 
 [keys]
 # The easiest way to change these is in the game: press F7.

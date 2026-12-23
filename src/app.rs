@@ -33,8 +33,14 @@ pub trait GameLink: Send + Sync {
     /// Switches an event flag, and returns whether that worked.
     fn set_flag(&self, id: u32, on: bool) -> bool;
     fn owns_dlc(&self) -> Option<bool>;
+    /// Where the player is. `None` if that is not known.
+    fn player(&self) -> Option<MapPosition>;
+    /// The game's id for the region the player is in. Only good in the open world.
+    fn region(&self) -> Option<u32>;
     /// Whether a boss health bar is on screen.
     fn boss_health_bar(&self) -> Option<bool>;
+    /// Says where the blue beacon belongs. Without `may_place`, a missing one stays missing.
+    fn show_beacon(&self, place: Option<MapPosition>, may_place: bool);
     /// Moves the markers on the world map, or removes them. Returns whether that worked.
     fn show_markers(&mut self, boss: Option<MarkerTarget>, entrance: Option<MarkerTarget>) -> bool;
 }
@@ -69,6 +75,9 @@ const FIGHT_ENDS_AFTER: Duration = Duration::from_secs(4);
 const CONFIRM_WITHIN: Duration = Duration::from_secs(5);
 /// The clock ticks in small steps. A bigger one is a character being loaded, not time passing.
 const LONGEST_TICK_MS: u32 = 10_000;
+/// How long the player has to be in another region before it counts, so that nothing jumps around
+/// on a border.
+const REGION_AFTER: Duration = Duration::from_secs(3);
 const MESSAGE_FOR: Duration = Duration::from_secs(6);
 
 pub struct App {
@@ -77,6 +86,10 @@ pub struct App {
     pub defeated: Vec<bool>,
     /// The boss the marker points at.
     pub target: Option<usize>,
+    /// The stage whose region the player is in.
+    pub region: Option<usize>,
+    /// Another region, and since when the player is there.
+    next_region: Option<(usize, Instant)>,
     pub show_hud: bool,
     pub show_list: bool,
     pub marker_works: bool,
@@ -102,6 +115,8 @@ impl App {
             route,
             stats: Stats::default(),
             target: None,
+            region: None,
+            next_region: None,
             show_hud,
             show_list: false,
             marker_works: true,
@@ -142,6 +157,7 @@ impl App {
         // The clock only goes back when another save or character is loaded.
         if stats.play_time_ms < self.stats.play_time_ms {
             self.chosen = None;
+            self.region = None;
             self.unwanted_messages.clear();
         }
         let passed = stats.play_time_ms.saturating_sub(self.stats.play_time_ms);
@@ -164,7 +180,36 @@ impl App {
             *dead = self.game.flag(boss.flag).unwrap_or(false);
         }
         self.drop_map_messages();
+        self.follow_player(now);
         self.retarget();
+        self.place_beacon(now);
+    }
+
+    fn place_beacon(&self, now: Instant) {
+        if !self.map.beacon {
+            return;
+        }
+        let boss = self.target.map(|i| &self.route.bosses[i]);
+        // Whoever is inside with the boss has found the way, and needs no light in the fight.
+        let inside = boss.zip(self.game.player()).is_some_and(|(b, p)| !p.is_outdoors() && p.same_map(&b.position));
+        self.game.show_beacon(boss.map(|b| b.way()), !inside && !self.in_boss_fight(now));
+    }
+
+    fn follow_player(&mut self, now: Instant) {
+        // Where there is no region, such as in the Roundtable Hold, the last one stays.
+        let stage = |place| self.route.stage_at(&place, self.game.region());
+        let Some(here) = self.game.player().and_then(stage) else { return };
+        if self.region == Some(here) {
+            self.next_region = None;
+            return;
+        }
+        let since = self.next_region.filter(|(r, _)| *r == here).map_or(now, |(_, since)| since);
+        self.next_region = Some((here, since));
+        if self.region.is_none() || now - since >= REGION_AFTER {
+            self.region = Some(here);
+            self.next_region = None;
+            info!("region: {} ({:?})", self.route.stages[here].name, self.game.region());
+        }
     }
 
     pub fn act(&mut self, action: Action, now: Instant) {
@@ -278,7 +323,9 @@ mod tests {
         boss_bar: bool,
         marker: Option<MarkerTarget>,
         entrance: Option<MarkerTarget>,
+        player: Option<MapPosition>,
         marker_moves: usize,
+        beacon: Option<(Option<MapPosition>, bool)>,
     }
 
     struct Fake(Arc<Mutex<World>>);
@@ -304,6 +351,15 @@ mod tests {
         }
         fn boss_health_bar(&self) -> Option<bool> {
             Some(self.0.lock().unwrap().boss_bar)
+        }
+        fn player(&self) -> Option<MapPosition> {
+            self.0.lock().unwrap().player
+        }
+        fn region(&self) -> Option<u32> {
+            None
+        }
+        fn show_beacon(&self, place: Option<MapPosition>, may_place: bool) {
+            self.0.lock().unwrap().beacon = Some((place, may_place));
         }
         fn show_markers(&mut self, boss: Option<MarkerTarget>, entrance: Option<MarkerTarget>) -> bool {
             let mut w = self.0.lock().unwrap();
@@ -493,6 +549,73 @@ mod tests {
         }
         assert_eq!(entrance(&s), None);
         assert!(s.world.lock().unwrap().marker.is_some());
+    }
+
+    #[test]
+    fn the_region_follows_the_player_after_a_moment() {
+        let mut s = Session::new();
+        let at = |area, grid_x| Some(MapPosition { area, grid_x, grid_z: 0, xyz: [0.0; 3], layer_mask: 0 });
+        let go = |s: &Session, place| s.world.lock().unwrap().player = place;
+        let name = |s: &Session| s.app.region.map(|r| s.app.route.stages[r].name);
+        s.play();
+        assert_eq!(name(&s), None);
+        go(&s, at(10, 0));
+        s.play();
+        assert_eq!(name(&s), Some("Stormhill and Stormveil"), "at once for the first one");
+        go(&s, at(14, 0));
+        s.play();
+        assert_eq!(name(&s), Some("Stormhill and Stormveil"));
+        (0..6).for_each(|_| s.play());
+        assert_eq!(name(&s), Some("Raya Lucaria and north Liurnia"));
+        go(&s, at(11, 10));
+        (0..6).for_each(|_| s.play());
+        assert_eq!(name(&s), Some("Raya Lucaria and north Liurnia"), "the Roundtable Hold is no region");
+    }
+
+    #[test]
+    fn the_beacon_leaves_a_beaten_boss() {
+        let mut s = Session::new();
+        let beacon = |s: &Session| s.world.lock().unwrap().beacon.unwrap().0;
+        s.play();
+        let beaten = s.app.target.unwrap();
+        s.kill(s.target());
+        assert_ne!(s.app.target, Some(beaten));
+        assert_eq!(beacon(&s), Some(s.app.route.bosses[s.app.target.unwrap()].way()));
+        assert_ne!(beacon(&s), Some(s.app.route.bosses[beaten].way()));
+
+        let all: Vec<u32> = s.app.route.bosses.iter().map(|b| b.flag).collect();
+        s.world.lock().unwrap().flags.extend(all);
+        s.play();
+        assert_eq!(beacon(&s), None, "nothing left to beat");
+    }
+
+    #[test]
+    fn the_beacon_shows_the_way_to_the_target() {
+        let mut s = Session::new();
+        let beacon = |s: &Session| s.world.lock().unwrap().beacon;
+        assert_eq!(beacon(&s), None);
+        s.play();
+        let first = &s.app.route.bosses[s.app.target.unwrap()];
+        assert_eq!(beacon(&s), Some((Some(first.way()), true)));
+
+        let inside = (0..).find(|&i| s.app.route.bosses[i].entrance.is_some()).unwrap();
+        s.app.chosen = Some(inside);
+        s.play();
+        let boss = &s.app.route.bosses[inside];
+        let (entrance, room) = (boss.entrance.as_ref().unwrap().position, boss.position);
+        assert_eq!(beacon(&s), Some((Some(entrance), true)));
+        s.world.lock().unwrap().player = Some(room);
+        s.play();
+        assert_eq!(beacon(&s), Some((Some(entrance), false)), "in the dungeon");
+        s.world.lock().unwrap().player = None;
+        s.world.lock().unwrap().boss_bar = true;
+        s.play();
+        assert_eq!(beacon(&s), Some((Some(entrance), false)), "in a fight");
+
+        let mut off = Session::new();
+        off.app.map.beacon = false;
+        off.play();
+        assert_eq!(beacon(&off), None);
     }
 
     #[test]

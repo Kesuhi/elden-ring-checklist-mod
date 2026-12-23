@@ -9,7 +9,7 @@ An Elden Ring mod that shows, on top of the game:
 
 The checklist ticks itself, because it reads the same event flags the game saves when a boss dies.
 On the world map, the mod marks the next boss and the entrance of the cave, dungeon or castle it is
-in. It can also unlock the whole map.
+in, and it lights the game's blue beacon there. It can also unlock the whole map.
 
 ![The boss list, and the two markers on the map](docs/screenshot.png)
 
@@ -73,7 +73,8 @@ Put the files next to `config_eldenring.toml` and set `external_dlls = [ "boss_r
 | F9, then F9 again | Unlock the whole map |
 | F7 | Change the keys |
 
-The region of the next boss opens by itself. While you play, the game holds the mouse in the middle
+The region you are in opens by itself. The next boss stays the one from the route, wherever you go. If
+you pick a boss with F8, the list shows that boss's region instead. While you play, the game holds the mouse in the middle
 of the screen, so use `-` to go through the other regions one by one.
 
 In menus and on the map the mouse is free. Point at the stats to open or close the list, or at a
@@ -109,8 +110,25 @@ The size goes from 50 % to 300 % in steps of 10 %, and the mod remembers it. It 
 - If you pick another boss while the map is open, close and reopen the map to see the pins move.
 - Turn the pins off with `marker = false` or `entrance_marker = false`.
 
+### The blue beacon
+
+The mod also places one of the game's own blue beacons, the kind you can set on the map yourself. You
+see it on the map, on the compass and as a light in the world. It stands at the way in, or at the boss
+if the boss is in the open.
+
+- When the boss is beaten, the mod removes its beacon and lights one for the next boss. After the last
+  boss there is none.
+- It takes one of your five beacons. If all five are in use, the mod places none and leaves yours alone.
+- The game removes a beacon when you reach it. The mod puts it back once you are 20 m away, but not
+  while you are inside with the boss or in the fight.
+- If you change the target or delete the beacon while the map is open, it updates after you close the map.
+- The game saves beacons with your character. If you remove the mod or set `beacon = false`, the last one
+  stays on the map until you delete it there.
+
 ## Good to know
 
+- The list opens your region about 3 seconds after you get there. With `follow_region = false` it opens
+  the region of the next boss.
 - The overlay appears once a character is loaded, and hides on loading screens.
 - During a boss fight only time, bosses and deaths stay. Turn that off with
   `only_stats_in_boss_fights = false`.
