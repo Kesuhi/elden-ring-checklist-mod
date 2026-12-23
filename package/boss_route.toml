@@ -25,9 +25,10 @@ marker = true
 entrance_marker = true
 
 [keys]
+# The easiest way to change these is in the game: press F7.
 # F1 to F24, A to Z, 0 to 9, "=", "-", or: Insert, Delete, Home, End, PageUp, PageDown,
-# Up, Down, Left, Right, NumPad0 to NumPad9. Put "Shift+", "Ctrl+" or "Alt+" in front if you like.
-# "=" is the "+" key (left of Enter) on a German keyboard.
+# Up, Down, Left, Right, NumPad0 to NumPad9, Mouse3 to Mouse5 and more. Put "Shift+", "Ctrl+" or
+# "Alt+" in front if you like. "=" is the "+" key (left of Enter) on a German keyboard.
 toggle_list = "="
 # With the list open: opens the next region. With the mouse on the overlay (in menus and on the map):
 # clicks there, without the game noticing
@@ -41,3 +42,5 @@ list_down = "PageDown"
 # Size of the overlay
 bigger = "Ctrl+="
 smaller = "Ctrl+-"
+# Change all of these in the game
+edit_keys = "F7"

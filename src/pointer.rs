@@ -31,13 +31,19 @@ pub struct Mouse {
 }
 
 impl Mouse {
+    /// Whether the button went down since the last call.
+    fn press(&mut self, down: bool) -> bool {
+        let before = std::mem::replace(&mut self.held, down);
+        down && !before
+    }
+
     /// `key_click` is the overlay's own click key. A real click only counts while a cursor is
     /// visible: during play it is an attack.
     pub fn poll(&mut self, focused: bool, key_click: bool, screen: [f32; 2]) -> Pointer {
         const LEFT_BUTTON: i32 = 0x01;
         // SAFETY: reads mouse state only. The top bit means the button is down now.
         let down = focused && unsafe { GetAsyncKeyState(LEFT_BUTTON) } < 0;
-        let pressed = down && !std::mem::replace(&mut self.held, down);
+        let pressed = self.press(down);
         let Some((position, visible)) = focused.then(|| cursor(screen)).flatten() else {
             return Pointer::default();
         };
@@ -65,6 +71,13 @@ fn cursor(screen: [f32; 2]) -> Option<([f32; 2], bool)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_press_counts_once() {
+        let mut mouse = Mouse::default();
+        let presses = [false, true, true, false, true, false, false, true].map(|down| mouse.press(down));
+        assert_eq!(presses, [false, true, false, false, true, false, false, true]);
+    }
 
     #[test]
     fn hits_only_inside_the_rectangle() {

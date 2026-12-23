@@ -193,7 +193,8 @@ mod tests {
     #[test]
     fn everything_indoors_has_an_entrance_on_the_same_layer() {
         for b in &Route::embedded().bosses {
-            let indoors = !matches!(b.position.area, 60 | 61);
+            // Jori fights in the open, but the only way there is through the Darklight Catacombs.
+            let indoors = !matches!(b.position.area, 60 | 61) || b.flag == 2052430800;
             assert_eq!(b.entrance.is_some(), indoors, "{}", b.name);
             if let Some(e) = b.entrance {
                 // The Chapel of Anticipation is only reached from the Four Belfries.

@@ -1,8 +1,8 @@
 //! Draws the panel: a small box with the stats, which opens into a list of regions and bosses.
 
 use crate::app::{Action, App};
-use crate::config::{BIGGEST, Config, Corner, SMALLEST};
-use crate::keys::{Hotkey, Presses, game_has_focus};
+use crate::config::{BIGGEST, Config, Corner, KEY_COUNT, KeyConfig, SMALLEST};
+use crate::keys::{Capture, Captured, Hotkey, Presses, game_has_focus};
 use crate::pointer::{Mouse, Pointer};
 use hudhook::imgui::{
     Condition, Context, FontConfig, FontGlyphRanges, FontId, FontSource, StyleColor, StyleVar, TextureId, Ui,
@@ -39,6 +39,7 @@ const OPEN_WIDTH: f32 = 400.0;
 /// The open panel, as a part of the screen.
 const OPEN_HEIGHT: f32 = 0.92;
 
+const NOT_SAVED: &str = "Changed, but only until the game closes: could not save it, see boss_route.log";
 const SCALE_STEP: f32 = 0.1;
 /// How long the size has to stay the same before the text is drawn anew for it.
 const SETTLE: Duration = Duration::from_millis(500);
@@ -75,7 +76,19 @@ pub struct Overlay {
     /// The boss whose region was last opened on its own.
     revealed: Option<usize>,
     scroll: Scroll,
+    /// Open while the player looks at or changes the keys.
+    editor: Option<Editor>,
     broken: bool,
+}
+
+#[derive(Default)]
+struct Editor {
+    /// A row: one of the keys, or after them the one that resets all.
+    selected: usize,
+    /// Set while the selected key waits for its new value.
+    capture: Option<Capture>,
+    confirm_reset: bool,
+    scroll_to_selected: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -103,6 +116,7 @@ impl Overlay {
             textures: HashMap::new(),
             revealed: None,
             scroll: Scroll::Stay,
+            editor: None,
             broken: false,
         }
     }
@@ -117,17 +131,40 @@ impl Overlay {
             (k.unlock_map, Action::UnlockMap),
         ];
         let mut hotkeys: Vec<Hotkey> = actions.iter().map(|(h, _)| *h).collect();
-        hotkeys.extend([k.click, k.list_up, k.list_down, k.bigger, k.smaller]);
+        hotkeys.extend([k.click, k.list_up, k.list_down, k.bigger, k.smaller, k.edit_keys]);
         let focused = game_has_focus();
         let pressed = self.presses.poll(focused, &hotkeys);
-        for ((_, action), _) in actions.iter().zip(&pressed).filter(|(_, p)| **p) {
-            self.app.act(*action, now);
-        }
         let screen = ui.io().display_size;
-        let [click, up, down, bigger, smaller] = pressed[actions.len()..] else { return };
+        if let Some(capture) = self.editor.as_mut().and_then(|e| e.capture.as_mut()) {
+            // The next key is the new one, whatever it does now.
+            let captured = capture.poll(focused);
+            self.pointer = self.mouse.poll(focused, false, screen);
+            if let Some(captured) = captured {
+                self.finish_capture(captured, now);
+            }
+            return;
+        }
+        for ((_, action), _) in actions.iter().zip(&pressed).filter(|(_, p)| **p) {
+            match action {
+                Action::ToggleList => self.toggle_list(now),
+                Action::ToggleHud => {
+                    self.editor = None;
+                    self.app.act(*action, now);
+                }
+                _ => self.app.act(*action, now),
+            }
+        }
+        let [click, up, down, bigger, smaller, edit_keys] = pressed[actions.len()..] else { return };
         self.pointer = self.mouse.poll(focused, click, screen);
+        if edit_keys && self.editor.take().is_none() {
+            self.open_editor();
+        }
+        if let Some(editor) = &mut self.editor {
+            editor.step(up, down);
+        }
         let page = screen[1] * 0.7;
         match (up, down) {
+            _ if self.editor.is_some() => {}
             (true, _) => self.scroll = Scroll::By(-page),
             (_, true) => self.scroll = Scroll::By(page),
             _ => {}
@@ -137,6 +174,52 @@ impl Overlay {
             (_, true) => self.change_scale(-SCALE_STEP, now),
             _ => {}
         }
+    }
+
+    /// From the key editor, this goes back to what was there before.
+    fn toggle_list(&mut self, now: Instant) {
+        if self.editor.take().is_none() {
+            self.app.act(Action::ToggleList, now);
+        }
+    }
+
+    fn open_editor(&mut self) {
+        self.app.show_hud = true;
+        self.editor = Some(Editor::default());
+    }
+
+    /// Starts changing the key in this row, or resets all keys after asking once.
+    fn activate(&mut self, row: usize, now: Instant) {
+        let Some(editor) = &mut self.editor else { return };
+        let confirmed = editor.confirm_reset && row == KEY_COUNT;
+        *editor = Editor { selected: row, ..Editor::default() };
+        if row < KEY_COUNT {
+            editor.capture = Some(Capture::default());
+        } else if confirmed {
+            self.set_keys(KeyConfig::default(), "Every key is back to its default".to_owned(), now);
+        } else {
+            editor.confirm_reset = true;
+        }
+    }
+
+    fn finish_capture(&mut self, captured: Captured, now: Instant) {
+        let Some(editor) = &mut self.editor else { return };
+        editor.capture = None;
+        let Captured::Hotkey(hotkey) = captured else { return };
+        let mut keys = self.config.keys;
+        let other = keys.rebind(editor.selected, hotkey);
+        let list = keys.list();
+        let changed = [Some(editor.selected), other].into_iter().flatten().map(|i| &list[i]);
+        let text: Vec<String> = changed.map(|(what, key)| format!("{what}: {}", key.label())).collect();
+        self.set_keys(keys, text.join("\n"), now);
+    }
+
+    fn set_keys(&mut self, keys: KeyConfig, message: String, now: Instant) {
+        let before = std::mem::replace(&mut self.config.keys, keys);
+        // The new key is still down. That must not count as pressing it.
+        self.presses.hold_all();
+        let saved = self.config.save_keys(before);
+        self.app.say(if saved { &message } else { NOT_SAVED }, now);
     }
 
     fn change_scale(&mut self, by: f32, now: Instant) {
@@ -162,8 +245,8 @@ impl Overlay {
         if self.resized.is_some_and(|t| now - t >= SETTLE) {
             self.resized = None;
             self.redraw_fonts(ctx, render_context);
-            if std::mem::take(&mut self.scale_unsaved) {
-                self.config.save_scale();
+            if std::mem::take(&mut self.scale_unsaved) && !self.config.save_scale() {
+                self.app.say(NOT_SAVED, now);
             }
         }
         ctx.io_mut().font_global_scale = self.scale / self.font_scale;
@@ -196,6 +279,7 @@ impl Overlay {
         self.read_input(ui, now);
         self.app.tick(now);
         if !self.app.in_world(now) {
+            self.editor = None;
             return;
         }
         let message = self.app.message(now).map(str::to_owned);
@@ -203,16 +287,18 @@ impl Overlay {
             return;
         }
         let quiet = self.config.overlay.only_stats_in_boss_fights && self.app.in_boss_fight(now);
-        let open = self.app.show_list && self.app.show_hud && !quiet;
+        let editing = self.editor.is_some() && self.app.show_hud;
+        let listing = self.app.show_list && self.app.show_hud && !quiet && !editing;
+        let open = editing || listing;
         // Opens the region of the current target, once per target, so it can be closed again.
-        if open && self.revealed != self.app.target {
+        if listing && self.revealed != self.app.target {
             self.revealed = self.app.target;
             if let Some(target) = self.app.target {
                 self.open_stages[self.app.route.bosses[target].stage] = true;
                 self.scroll = Scroll::ToTarget;
             }
         }
-        if !open {
+        if !listing {
             self.revealed = None;
         }
 
@@ -250,15 +336,23 @@ impl Overlay {
                         self.draw_target_line(ui);
                     }
                 }
-                if let Some(message) = &message {
+                if let Some(message) = message.as_ref().filter(|_| !editing) {
                     self.small(ui, || self.wrapped(ui, ACCENT_TEXT, message, open));
                 }
                 if open {
                     let ([x, y], [w, h]) = (ui.window_pos(), ui.window_size());
-                    if self.pointer.by_key && !self.pointer.is_over([x, y], [x + w, y + h]) {
-                        self.open_next_region();
+                    let away = self.pointer.by_key && !self.pointer.is_over([x, y], [x + w, y + h]);
+                    if editing {
+                        ui.child_window("##keys")
+                            .flags(passive())
+                            .build(|| self.draw_editor(ui, away, message.as_deref(), now));
+                    } else {
+                        if away {
+                            self.open_next_region();
+                        }
+                        self.draw_edit_keys(ui);
+                        ui.child_window("##regions").flags(passive()).build(|| self.draw_regions(ui));
                     }
-                    ui.child_window("##regions").flags(passive()).build(|| self.draw_regions(ui));
                 }
             });
         self.draw_cursor(ui, open);
@@ -273,7 +367,7 @@ impl Overlay {
         ui.text(format!("Deaths: {}", self.app.stats.deaths));
         let width = if open { ui.content_region_avail()[0] } else { ui.window_size()[0] - 2.0 * PADDING * self.scale };
         if self.pointer.clicked && self.pointer.is_over([x, y], [x + width, ui.cursor_screen_pos()[1]]) {
-            self.app.act(Action::ToggleList, Instant::now());
+            self.toggle_list(Instant::now());
         }
     }
 
@@ -316,10 +410,7 @@ impl Overlay {
         if by != 0.0 {
             ui.set_scroll_y((ui.scroll_y() + by).clamp(0.0, ui.scroll_max_y()));
         }
-        // Only what is inside the list can be clicked, not rows scrolled out under the stats.
-        let min = ui.window_pos();
-        let max = [min[0] + ui.window_size()[0], min[1] + ui.window_size()[1]];
-        let in_list = self.pointer.is_over(min, max);
+        let in_list = self.is_over_window(ui);
 
         for stage in 0..self.app.route.stages.len() {
             self.draw_checkpoints(ui, stage);
@@ -341,16 +432,118 @@ impl Overlay {
         }
     }
 
+    /// The way into the key editor, above the list so that it is always in view.
+    fn draw_edit_keys(&mut self, ui: &Ui) {
+        let text = format!("Change keys: {}", self.config.keys.edit_keys.label());
+        let mut clicked = false;
+        self.small(ui, || {
+            clicked = self.draw_highlight(ui, 1.0, true) && self.pointer.clicked;
+            ui.text_colored(DIM, &text);
+        });
+        if clicked {
+            self.open_editor();
+        }
+    }
+
+    /// Whether the pointer is over what can be seen of the list, not over rows that are scrolled
+    /// out under the stats.
+    fn is_over_window(&self, ui: &Ui) -> bool {
+        let ([x, y], [w, h]) = (ui.window_pos(), ui.window_size());
+        self.pointer.is_over([x, y], [x + w, y + h])
+    }
+
+    /// Marks the row that starts here if the pointer is on it. Returns whether it is.
+    fn draw_highlight(&self, ui: &Ui, lines: f32, in_list: bool) -> bool {
+        let [x, y] = ui.cursor_screen_pos();
+        let max = [x + ui.content_region_avail()[0], y + ui.text_line_height() * lines];
+        let hovered = in_list && self.pointer.is_over([x, y], max);
+        if hovered {
+            ui.get_window_draw_list().add_rect([x, y], max, HOVER).filled(true).rounding(3.0 * self.scale).build();
+        }
+        hovered
+    }
+
+    /// Every key with what it does. `activate` is a press of the click key away from the panel,
+    /// which stands for the selected row.
+    fn draw_editor(&mut self, ui: &Ui, activate: bool, message: Option<&str>, now: Instant) {
+        let Some(editor) = &mut self.editor else { return };
+        let (selected, waiting, confirm) = (editor.selected, editor.capture.is_some(), editor.confirm_reset);
+        let scroll = std::mem::take(&mut editor.scroll_to_selected);
+        let keys = &self.config.keys;
+        let help = if waiting {
+            "Press the new key, with Ctrl, Shift or Alt if you like. Esc keeps the old one. \
+             The game notices the key too."
+                .to_owned()
+        } else {
+            let [up, down, click, close] =
+                [keys.list_up, keys.list_down, keys.click, keys.edit_keys].map(|k| k.label());
+            format!(
+                "{up} and {down} choose, {click} changes the key, {close} closes. In menus, {click} works where the mouse points."
+            )
+        };
+        let (color, text) = match message {
+            _ if waiting => (ACCENT_TEXT, help.as_str()),
+            Some(message) => (ACCENT_TEXT, message),
+            None => (DIM, help.as_str()),
+        };
+        // Two lines, whatever they say, so that the rows do not move away from the pointer.
+        let mut rows_start = ui.cursor_pos()[1];
+        self.small(ui, || {
+            rows_start += 2.0 * ui.text_line_height_with_spacing();
+            self.wrapped(ui, color, text, true);
+        });
+        let [x, y] = ui.cursor_pos();
+        ui.set_cursor_pos([x, y.max(rows_start)]);
+
+        let mut rows: Vec<(&str, String)> = keys.list().iter().map(|(what, key)| (*what, key.label())).collect();
+        rows.push(("Reset every key", if confirm { "Sure? Once more".to_owned() } else { String::new() }));
+        if waiting {
+            rows[selected].1 = "Press a key\u{2026}".to_owned();
+        }
+        let in_list = self.is_over_window(ui);
+        let mut chosen = activate.then_some(selected);
+        for (i, (what, value)) in rows.iter().enumerate() {
+            let is_selected = i == selected;
+            if is_selected && scroll {
+                ui.set_scroll_here_y();
+            }
+            let accent = is_selected && (waiting || confirm);
+            if self.draw_key_row(ui, what, value, is_selected, accent, in_list) {
+                chosen = Some(i);
+            }
+        }
+        if let Some(row) = chosen {
+            self.activate(row, now);
+        }
+    }
+
+    /// Returns whether the row was clicked.
+    fn draw_key_row(&self, ui: &Ui, what: &str, value: &str, selected: bool, accent: bool, in_list: bool) -> bool {
+        let s = self.scale;
+        let [x, y] = ui.cursor_screen_pos();
+        let (width, height) = (ui.content_region_avail()[0], ui.text_line_height());
+        let (edge, value_width) = (6.0 * s, ui.calc_text_size(value)[0]);
+        // Long keys such as "Ctrl+Shift+PageDown" go below what they do.
+        let lines = if ui.calc_text_size(what)[0] + value_width + 4.0 * edge > width { 2.0 } else { 1.0 };
+        if selected {
+            let max = [x + width, y + height * lines];
+            ui.get_window_draw_list().add_rect([x, y], max, BOX).filled(true).rounding(3.0 * s).build();
+        }
+        let hovered = self.draw_highlight(ui, lines, in_list);
+        let draw = ui.get_window_draw_list();
+        draw.add_text([x + edge, y], TEXT, what);
+        let color = if accent { ACCENT_TEXT } else { CHECK };
+        draw.add_text([x + width - edge - value_width, y + height * (lines - 1.0)], color, value);
+        ui.dummy([width, height * lines]);
+        hovered && self.pointer.clicked
+    }
+
     /// A row with an arrow. Returns whether it was clicked.
     fn draw_region_row(&self, ui: &Ui, open: bool, color: Color, label: &str, in_list: bool) -> bool {
         let s = self.scale;
         let [x, y] = ui.cursor_screen_pos();
-        let max = [x + ui.content_region_avail()[0], y + ui.text_line_height()];
-        let hovered = in_list && self.pointer.is_over([x, y], max);
+        let hovered = self.draw_highlight(ui, 1.0, in_list);
         let draw = ui.get_window_draw_list();
-        if hovered {
-            draw.add_rect([x, y], max, HOVER).filled(true).rounding(3.0 * s).build();
-        }
         let (cx, cy, r) = (x + 9.0 * s, y + ui.text_line_height() * 0.52, 5.0 * s);
         let points = if open {
             [[cx - r, cy - r * 0.6], [cx + r, cy - r * 0.6], [cx, cy + r * 0.8]]
@@ -508,6 +701,17 @@ impl ImguiRenderLoop for Overlay {
     }
 }
 
+impl Editor {
+    /// Moves the selection, going round at the ends.
+    fn step(&mut self, up: bool, down: bool) {
+        const ROWS: usize = KEY_COUNT + 1;
+        if up != down {
+            let selected = (self.selected + if up { ROWS - 1 } else { 1 }) % ROWS;
+            *self = Self { selected, scroll_to_selected: true, ..Self::default() };
+        }
+    }
+}
+
 /// One step up or down, on round numbers so that the steps never drift.
 fn next_scale(scale: f32, by: f32) -> f32 {
     (((scale + by) * 10.0).round() / 10.0).clamp(SMALLEST, BIGGEST)
@@ -555,7 +759,18 @@ fn play_time(ms: u32, days: bool) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{next_region, next_scale, play_time};
+    use super::{Editor, KEY_COUNT, next_region, next_scale, play_time};
+
+    #[test]
+    fn the_selection_goes_round_and_drops_the_question() {
+        let mut editor = Editor { confirm_reset: true, selected: KEY_COUNT, ..Default::default() };
+        editor.step(false, false);
+        assert!(editor.confirm_reset);
+        editor.step(false, true);
+        assert_eq!((editor.selected, editor.confirm_reset), (0, false));
+        editor.step(true, false);
+        assert_eq!(editor.selected, KEY_COUNT);
+    }
 
     #[test]
     fn scale_steps_stay_round_and_in_range() {

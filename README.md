@@ -71,6 +71,7 @@ Put the files next to `config_eldenring.toml` and set `external_dlls = [ "boss_r
 | F8 | Point the markers at the following boss instead |
 | Shift+F8 | Back to the first boss left in the route |
 | F9, then F9 again | Unlock the whole map |
+| F7 | Change the keys |
 
 The region of the next boss opens by itself. While you play, the game holds the mouse in the middle
 of the screen, so use `-` to go through the other regions one by one.
@@ -82,10 +83,22 @@ and may close its menu.
 Unlocking the map is saved in your save file and cannot be undone. It does not collect the map
 fragments or change anything else.
 
+### Change the keys
+
+Press F7 in the game to see every key. Page Up and Page Down choose one, `-` changes it, and then
+you press the new key, with Ctrl, Shift or Alt if you like. Mouse buttons 3 to 5 work too. Esc keeps
+the old key, and F7 closes the list. In menus and on the map you can also point at a key with the
+mouse and press `-`.
+
+- The keys are saved at once and stay for the next start.
+- If another action already has the key, the two swap.
+- "Reset every key" at the end brings the defaults back.
+- The mod never blocks a key, so the game reacts to it as well. Pick keys the game does not use.
+
 ## Settings
 
 The size goes from 50 % to 300 % in steps of 10 %, and the mod remembers it. It is the `scale` in
-`boss_route.toml`, where you can also change the keys, the corner, the opacity and more.
+`boss_route.toml`, where you can also change the corner, the opacity and more.
 
 ## Map markers
 
